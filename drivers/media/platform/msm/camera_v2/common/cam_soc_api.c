@@ -662,8 +662,13 @@ int msm_camera_regulator_set_mode(struct msm_cam_regulator *vdd_info,
 		if (tmp && !IS_ERR_OR_NULL(tmp->vdd)) {
 			CDBG("name : %s, enable : %d\n", tmp->name, mode);
 			if (mode) {
+#ifdef CONFIG_ARCH_MSM8998
+				rc = regulator_set_mode(tmp->vdd,
+					REGULATOR_MODE_FAST);
+#else
 				rc = regulator_set_mode(tmp->vdd,
 					REGULATOR_MODE_NORMAL);
+#endif
 				if (rc < 0) {
 					pr_err("regulator enable failed %d\n",
 						i);
