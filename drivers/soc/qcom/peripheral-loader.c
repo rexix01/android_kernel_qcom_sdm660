@@ -791,12 +791,21 @@ static int pil_alloc_region(struct pil_priv *priv, phys_addr_t min_addr,
 		return 0;
 	}
 
+#ifdef CONFIG_ARCH_MSM8998
+	if (align > SZ_4M)
+		aligned_size = ALIGN(size, SZ_4M);
+	else if (align > SZ_1M)
+		aligned_size = ALIGN(size, SZ_1M);
+	else
+		aligned_size = ALIGN(size, SZ_4K);
+#else
 	if (align >= SZ_4M)
 		aligned_size = ALIGN(size, SZ_4M);
 	else if (align >= SZ_1M)
 		aligned_size = ALIGN(size, SZ_1M);
 	else
 		aligned_size = ALIGN(size, SZ_4K);
+#endif
 
 	priv->desc->attrs = 0;
 	priv->desc->attrs |= DMA_ATTR_SKIP_ZEROING | DMA_ATTR_NO_KERNEL_MAPPING;
