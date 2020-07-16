@@ -2064,8 +2064,9 @@ int ipa3_connect_wdi_pipe(struct ipa_wdi_in_params *in,
 		IPADBG("Skipping endpoint configuration.\n");
 	}
 
+#ifndef CONFIG_ARCH_MSM8998
 	ipa3_enable_data_path(ipa_ep_idx);
-
+#endif
 	out->clnt_hdl = ipa_ep_idx;
 
 	if (!ep->skip_ep_cfg && IPA_CLIENT_IS_PROD(in->sys.client))
@@ -2331,6 +2332,9 @@ int ipa3_enable_wdi_pipe(u32 clnt_hdl)
 	struct ipa3_ep_context *ep;
 	union IpaHwWdiCommonChCmdData_t enable;
 	struct ipa_ep_cfg_holb holb_cfg;
+#ifdef CONFIG_ARCH_MSM8998
+	struct ipahal_reg_endp_init_rsrc_grp rsrc_grp;
+#endif
 
 	if (clnt_hdl >= ipa3_ctx->ipa_num_pipes ||
 	    ipa3_ctx->ep[clnt_hdl].valid == 0) {
@@ -2365,6 +2369,30 @@ int ipa3_enable_wdi_pipe(u32 clnt_hdl)
 		result = -EFAULT;
 		goto uc_timeout;
 	}
+
+#ifdef CONFIG_ARCH_MSM8998
+	/* Assign the resource group for pipe */
+	memset(&rsrc_grp, 0, sizeof(rsrc_grp));
+	rsrc_grp.rsrc_grp = ipa_get_ep_group(ep->client);
+	if (rsrc_grp.rsrc_grp == -1) {
+		union IpaHwWdiCommonChCmdData_t disable = {0};
+
+		IPAERR("invalid group for client %d\n", ep->client);
+		WARN_ON(1);
+		disable.params.ipa_pipe_number = clnt_hdl;
+		ipa3_uc_send_cmd(disable.raw32b,
+			IPA_CPU_2_HW_CMD_WDI_CH_DISABLE,
+			IPA_HW_2_CPU_WDI_CMD_STATUS_SUCCESS,
+			false, 10*HZ);
+		result = -EFAULT;
+		goto uc_timeout;
+	}
+
+	IPADBG("Setting group %d for pipe %d\n",
+		rsrc_grp.rsrc_grp, clnt_hdl);
+	ipahal_write_reg_n_fields(IPA_ENDP_INIT_RSRC_GRP_n, clnt_hdl,
+		&rsrc_grp);
+#endif
 
 	if (IPA_CLIENT_IS_CONS(ep->client)) {
 		memset(&holb_cfg, 0, sizeof(holb_cfg));
