@@ -212,6 +212,7 @@ static int tsens_thermal_zone_register(struct tsens_device *tmdev)
 	for (i = 0; i < TSENS_MAX_SENSORS; i++) {
 		tmdev->sensor[i].tmdev = tmdev;
 		tmdev->sensor[i].hw_id = i;
+		tmdev->sensor[i].cached_temp = INT_MIN;
 		if (tmdev->ops->sensor_en(tmdev, i)) {
 			tmdev->sensor[i].tzd =
 				devm_thermal_zone_of_sensor_register(
@@ -235,6 +236,7 @@ static int tsens_thermal_zone_register(struct tsens_device *tmdev)
 	if (tmdev->min_temp_sensor_id != MIN_TEMP_DEF_OFFSET) {
 		tmdev->min_temp.tmdev = tmdev;
 		tmdev->min_temp.hw_id = tmdev->min_temp_sensor_id;
+		tmdev->min_temp.cached_temp = INT_MIN;
 		tmdev->min_temp.tzd =
 			devm_thermal_zone_of_sensor_register(
 			&tmdev->pdev->dev, tmdev->min_temp_sensor_id,
@@ -264,6 +266,7 @@ static void tsens_therm_fwk_notify(struct work_struct *work)
 
 	TSENS_DBG(tmdev, "Controller %pK\n", &tmdev->phys_addr_tm);
 	for (i = 0; i < TSENS_MAX_SENSORS; i++) {
+		tmdev->sensor[i].cached_temp = INT_MIN;
 		if (tmdev->ops->sensor_en(tmdev, i)) {
 			rc = tsens_get_temp(&tmdev->sensor[i], &temp);
 			if (rc) {
@@ -277,6 +280,7 @@ static void tsens_therm_fwk_notify(struct work_struct *work)
 		}
 	}
 	if (tmdev->min_temp_sensor_id != MIN_TEMP_DEF_OFFSET) {
+		tmdev->min_temp.cached_temp = INT_MIN;
 		rc = tsens_get_temp(&tmdev->min_temp, &temp);
 		if (rc) {
 			pr_err("%s: Error:%d reading temp sensor:%d\n",
