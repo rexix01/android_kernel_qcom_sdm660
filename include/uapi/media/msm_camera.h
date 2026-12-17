@@ -1978,7 +1978,11 @@ struct img_plane_info {
 
 #define QCAMERA_NAME "qcamera"
 #define QCAMERA_SERVER_NAME "qcamera_server"
+#ifdef CONFIG_ARCH_MSM8998
 #define QCAMERA_VNODE_GROUP_ID 2
+#else
+#define QCAMERA_VNODE_GROUP_ID MEDIA_ENT_F_IO_V4L
+#endif
 
 enum msm_cam_subdev_type {
 	CSIPHY_DEV,

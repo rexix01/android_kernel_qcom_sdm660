@@ -932,7 +932,11 @@ int camera_init_v4l2(struct device *dev, unsigned int *session)
 	rc = media_entity_pads_init(&pvdev->vdev->entity, 0, NULL);
 	if (WARN_ON(rc < 0))
 		goto entity_fail;
+#ifdef CONFIG_ARCH_MSM8998
 	pvdev->vdev->entity.group_id = QCAMERA_VNODE_GROUP_ID;
+#else
+	pvdev->vdev->entity.function = QCAMERA_VNODE_GROUP_ID;
+#endif
 #endif
 
 	v4l2_dev->notify = NULL;

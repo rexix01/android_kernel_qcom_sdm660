@@ -348,7 +348,11 @@ struct media_intf_devnode {
  */
 static inline u32 media_entity_id(struct media_entity *entity)
 {
+#ifdef CONFIG_ARCH_MSM8998
 	return entity->id;
+#else
+	return entity->graph_obj.id;
+#endif
 }
 
 /**

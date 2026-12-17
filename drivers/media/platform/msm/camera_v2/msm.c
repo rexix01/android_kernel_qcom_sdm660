@@ -1390,7 +1390,11 @@ static int msm_probe(struct platform_device *pdev)
 			0, NULL)) < 0))
 		goto entity_fail;
 
+#ifdef CONFIG_ARCH_MSM8998
 	pvdev->vdev->entity.group_id = QCAMERA_VNODE_GROUP_ID;
+#else
+	pvdev->vdev->entity.function = QCAMERA_VNODE_GROUP_ID;
+#endif
 #endif
 
 	msm_v4l2_dev->notify = msm_sd_notify;

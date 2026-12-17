@@ -398,7 +398,11 @@ static int32_t msm_ir_led_platform_probe(struct platform_device *pdev)
 		ARRAY_SIZE(ir_led_ctrl->msm_sd.sd.name),
 		"msm_camera_ir_led");
 	media_entity_pads_init(&ir_led_ctrl->msm_sd.sd.entity, 0, NULL);
+#ifdef CONFIG_ARCH_MSM8998
 	ir_led_ctrl->msm_sd.sd.entity.group_id = MSM_CAMERA_SUBDEV_IR_LED;
+#else
+	ir_led_ctrl->msm_sd.sd.entity.function = MSM_CAMERA_SUBDEV_IR_LED;
+#endif
 	ir_led_ctrl->msm_sd.close_seq = MSM_SD_CLOSE_2ND_CATEGORY | 0x1;
 	rc = msm_sd_register(&ir_led_ctrl->msm_sd);
 	if (rc)
