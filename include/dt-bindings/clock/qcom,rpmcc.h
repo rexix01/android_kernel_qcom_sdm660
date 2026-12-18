@@ -235,5 +235,12 @@
 #define AGGR2_NOC_USB_CLK			183
 #define SYSMMNOC_MSMBUS_CLK			184
 #define SYSMMNOC_MSMBUS_A_CLK			185
+#define AGGR1_NOC_MSMBUS_CLK		        186
+#define AGGR1_NOC_MSMBUS_A_CLK		        187
+#define AGGR1_NOC_SMMU_CLK			188
+#define AGGR1_NOC_USB_CLK			189
+#define CXO_SMD_DWC3_CLK			190
+#define CXO_SMD_PIL_SSC_CLK			191
+#define CXO_SMD_PIL_SPSS_CLK			192
 
 #endif
