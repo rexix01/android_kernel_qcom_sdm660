@@ -26,6 +26,7 @@
 #include <linux/iommu.h>
 #include <linux/platform_device.h>
 #include <linux/debugfs.h>
+#include <linux/msm-bus.h>
 #include <media/v4l2-fh.h>
 #include "msm.h"
 #include "msm_vb2.h"
@@ -57,6 +58,9 @@ static struct pid *msm_pid;
 static spinlock_t msm_pid_lock;
 
 static uint32_t gpu_limit;
+#ifdef CONFIG_ARCH_MSM8998
+static bool msm_camera_registered;
+#endif
 
 /*
  * It takes 20 bytes + NULL character to write the
@@ -425,6 +429,11 @@ static void msm_add_sd_in_position(struct msm_sd_subdev *msm_subdev,
 
 int msm_sd_register(struct msm_sd_subdev *msm_subdev)
 {
+#ifdef CONFIG_ARCH_MSM8998
+	if (!msm_camera_registered)
+		return -EPROBE_DEFER;
+#endif
+
 	if (WARN_ON(!msm_subdev))
 		return -EINVAL;
 
@@ -1336,6 +1345,11 @@ static int msm_probe(struct platform_device *pdev)
 	static struct dentry *cam_debugfs_root;
 	int rc = 0;
 
+#ifdef CONFIG_ARCH_MSM8998
+	if (!msm_bus_scale_driver_ready())
+		return -EPROBE_DEFER;
+#endif
+
 	msm_v4l2_dev = kzalloc(sizeof(*msm_v4l2_dev),
 		GFP_KERNEL);
 	if (WARN_ON(!msm_v4l2_dev)) {
@@ -1376,7 +1390,7 @@ static int msm_probe(struct platform_device *pdev)
 			0, NULL)) < 0))
 		goto entity_fail;
 
-	pvdev->vdev->entity.function = QCAMERA_VNODE_GROUP_ID;
+	pvdev->vdev->entity.group_id = QCAMERA_VNODE_GROUP_ID;
 #endif
 
 	msm_v4l2_dev->notify = msm_sd_notify;
@@ -1439,6 +1453,9 @@ static int msm_probe(struct platform_device *pdev)
 	of_property_read_u32(pdev->dev.of_node,
 		"qcom,gpu-limit", &gpu_limit);
 
+#ifdef CONFIG_ARCH_MSM8998
+	msm_camera_registered = true;
+#endif
 	goto probe_end;
 
 v4l2_fail:

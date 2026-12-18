@@ -1325,7 +1325,8 @@ static int csid_probe(struct platform_device *pdev)
 		&new_csid_dev->csid_clk, &new_csid_dev->num_clk);
 	if (rc < 0) {
 		pr_err("%s: msm_camera_get_clk_info failed\n", __func__);
-		rc = -EFAULT;
+		if (rc != -EPROBE_DEFER)
+			rc = -EFAULT;
 		goto csid_no_resource;
 	}
 
@@ -1363,9 +1364,11 @@ static int csid_probe(struct platform_device *pdev)
 	snprintf(new_csid_dev->msm_sd.sd.name,
 			ARRAY_SIZE(new_csid_dev->msm_sd.sd.name), "msm_csid");
 	media_entity_pads_init(&new_csid_dev->msm_sd.sd.entity, 0, NULL);
-	new_csid_dev->msm_sd.sd.entity.function = MSM_CAMERA_SUBDEV_CSID;
+	new_csid_dev->msm_sd.sd.entity.group_id = MSM_CAMERA_SUBDEV_CSID;
 	new_csid_dev->msm_sd.close_seq = MSM_SD_CLOSE_2ND_CATEGORY | 0x5;
-	msm_sd_register(&new_csid_dev->msm_sd);
+	rc = msm_sd_register(&new_csid_dev->msm_sd);
+	if (rc)
+		goto csid_invalid_irq;
 
 #ifdef CONFIG_COMPAT
 	msm_cam_copy_v4l2_subdev_fops(&msm_csid_v4l2_subdev_fops);
