@@ -670,7 +670,11 @@ static int qcom_smp2p_probe(struct platform_device *pdev)
 
 	ret = devm_request_threaded_irq(&pdev->dev, smp2p->irq,
 					qcom_smp2p_isr, qcom_smp2p_intr,
+#ifdef CONFIG_ARCH_MSM8998
+					IRQF_ONESHOT,
+#else
 					IRQF_NO_SUSPEND | IRQF_ONESHOT,
+#endif
 					"smp2p", (void *)smp2p);
 	if (ret) {
 		dev_err(&pdev->dev, "failed to request interrupt\n");
