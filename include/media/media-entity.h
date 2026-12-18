@@ -266,10 +266,19 @@ enum media_entity_type {
  */
 struct media_entity {
 	struct media_gobj graph_obj;	/* must be first field in struct */
+#ifdef CONFIG_ARCH_MSM8998
+	u32 id;
+#endif
 	const char *name;
 	enum media_entity_type obj_type;
 	u32 function;
+#ifdef CONFIG_ARCH_MSM8998
+	u32 revision;
+#endif
 	unsigned long flags;
+#ifdef CONFIG_ARCH_MSM8998
+	u32 group_id;
+#endif
 
 	u16 num_pads;
 	u16 num_links;
@@ -339,7 +348,7 @@ struct media_intf_devnode {
  */
 static inline u32 media_entity_id(struct media_entity *entity)
 {
-	return entity->graph_obj.id;
+	return entity->id;
 }
 
 /**
