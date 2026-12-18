@@ -274,6 +274,10 @@ int dp_pll_clock_register_10nm(struct platform_device *pdev,
 	/* Set client data for vco, mux and div clocks */
 	regmap = devm_regmap_init(&pdev->dev, &dp_pixel_mux_regmap_ops,
 			pll_res, &dp_pll_10nm_cfg);
+	if (IS_ERR(regmap)) {
+		rc = PTR_ERR(regmap);
+		goto clk_reg_fail;
+	}
 	dp_phy_pll_vco_div_clk.clkr.regmap = regmap;
 	mux_clk_ops = clk_regmap_mux_closest_ops;
 	mux_clk_ops.determine_rate = clk_mux_determine_rate;
@@ -282,6 +286,8 @@ int dp_pll_clock_register_10nm(struct platform_device *pdev,
 	dp_vco_clk.priv = pll_res;
 
 	for (i = DP_VCO_CLK; i <= DP_VCO_DIVIDED_CLK_SRC_MUX; i++) {
+		if (!mdss_dp_pllcc_10nm[i])
+			continue;
 		pr_debug("reg clk: %d index: %d\n", i, pll_res->index);
 		clk = devm_clk_register(&pdev->dev,
 				mdss_dp_pllcc_10nm[i]);
