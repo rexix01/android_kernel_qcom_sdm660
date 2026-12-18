@@ -130,7 +130,11 @@ static struct rpm_regulator_param params[RPM_REGULATOR_PARAM_MAX] = {
 	PARAM(MODE_LDO,          1,  0,  0,  0,  0, "lsmd", 0, 1,          "qcom,init-ldo-mode"),
 	PARAM(MODE_SMPS,         0,  1,  0,  0,  0, "ssmd", 0, 2,          "qcom,init-smps-mode"),
 	PARAM(PIN_CTRL_ENABLE,   1,  1,  1,  0,  0, "pcen", 0, 0xF,        "qcom,init-pin-ctrl-enable"),
+#ifdef CONFIG_ARCH_MSM8998
+	PARAM(PIN_CTRL_MODE,     1,  1,  1,  0,  0, "pcmd", 0, 0x1F,       "qcom,init-pin-ctrl-mode"),
+#else
 	PARAM(PIN_CTRL_MODE,     0,  1,  1,  0,  0, "pcmd", 0, 0x1F,       "qcom,init-pin-ctrl-mode"),
+#endif
 	PARAM(FREQUENCY,         0,  1,  0,  1,  0, "freq", 0, 31,         "qcom,init-frequency"),
 	PARAM(HEAD_ROOM,         0,  0,  0,  1,  0, "hr",   0, 0x7FFFFFFF, "qcom,init-head-room"),
 	PARAM(QUIET_MODE,        0,  1,  0,  0,  0, "qm",   0, 2,          "qcom,init-quiet-mode"),
@@ -207,6 +211,9 @@ struct rpm_regulator {
 	bool			use_pin_ctrl_for_enable;
 	struct rpm_vreg_request	req;
 	int			system_load;
+#ifdef CONFIG_ARCH_MSM8998
+	int			hpm_threshold_current;
+#endif
 	int			min_uV;
 	int			max_uV;
 	u32			pin_ctrl_mask[RPM_VREG_PIN_CTRL_STATE_COUNT];
@@ -1113,6 +1120,20 @@ static unsigned int rpm_vreg_get_bob_mode(struct regulator_dev *rdev)
 	return mode;
 }
 
+#ifdef CONFIG_ARCH_MSM8998
+static unsigned int rpm_vreg_get_bob_optimum_mode(struct regulator_dev *rdev,
+				int input_uV, int output_uV, int load_uA)
+{
+	struct rpm_regulator *reg = rdev_get_drvdata(rdev);
+
+	if (reg->hpm_threshold_current > 0)
+		return load_uA >= reg->hpm_threshold_current ?
+			REGULATOR_MODE_FAST : REGULATOR_MODE_NORMAL;
+
+	return reg->rdesc.ops->get_mode(rdev);
+}
+#endif
+
 static int rpm_vreg_enable_time(struct regulator_dev *rdev)
 {
 	struct rpm_regulator *reg = rdev_get_drvdata(rdev);
@@ -1504,6 +1525,9 @@ static struct regulator_ops bob_ops = {
 	.get_voltage		= rpm_vreg_get_voltage,
 	.set_mode		= rpm_vreg_set_bob_mode,
 	.get_mode		= rpm_vreg_get_bob_mode,
+#ifdef CONFIG_ARCH_MSM8998
+	.get_optimum_mode	= rpm_vreg_get_bob_optimum_mode,
+#endif
 	.enable_time		= rpm_vreg_enable_time,
 };
 
@@ -1748,6 +1772,11 @@ static int rpm_vreg_device_probe(struct platform_device *pdev)
 	if (of_get_property(node, "parent-supply", NULL))
 		init_data->supply_regulator = "parent";
 
+#ifdef CONFIG_ARCH_MSM8998
+	of_property_read_u32(node, "qcom,pwm-threshold-current",
+				&reg->hpm_threshold_current);
+#endif
+
 	/*
 	 * Fill in ops and mode masks based on callbacks specified for
 	 * this type of regulator.
@@ -1761,8 +1790,17 @@ static int rpm_vreg_device_probe(struct platform_device *pdev)
 	if (reg->rdesc.ops->get_mode) {
 		init_data->constraints.valid_ops_mask
 			|= REGULATOR_CHANGE_MODE | REGULATOR_CHANGE_DRMS;
+#ifdef CONFIG_ARCH_MSM8998
+		if (regulator_type == RPM_REGULATOR_TYPE_BOB)
+			init_data->constraints.valid_modes_mask |=
+				REGULATOR_MODE_FAST | REGULATOR_MODE_NORMAL;
+		else
+			init_data->constraints.valid_modes_mask |=
+				REGULATOR_MODE_NORMAL | REGULATOR_MODE_IDLE;
+#else
 		init_data->constraints.valid_modes_mask
 			|= REGULATOR_MODE_NORMAL | REGULATOR_MODE_IDLE;
+#endif
 	}
 
 	reg->rdesc.name		= init_data->constraints.name;
