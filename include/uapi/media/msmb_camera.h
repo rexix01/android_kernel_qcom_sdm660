@@ -2,6 +2,12 @@
 #ifndef __UAPI_LINUX_MSMB_CAMERA_H
 #define __UAPI_LINUX_MSMB_CAMERA_H
 
+#if defined(__KERNEL__) && defined(CONFIG_ARCH_MSM8998)
+#ifndef MSM_CAMERA_LEGACY_UAPI
+#define MSM_CAMERA_LEGACY_UAPI
+#endif
+#endif
+
 #include <linux/videodev2.h>
 #include <linux/types.h>
 #include <linux/ioctl.h>
@@ -28,7 +34,7 @@
 #define MSM_CAM_V4L2_IOCTL_DAEMON_DISABLED \
 	_IOW('V', BASE_VIDIOC_PRIVATE + 35, struct msm_v4l2_event_data)
 
-#ifdef CONFIG_ARCH_MSM8998
+#ifdef MSM_CAMERA_LEGACY_UAPI
 #define QCAMERA_VNODE_GROUP_ID	2
 #else
 #define QCAMERA_VNODE_GROUP_ID	MEDIA_ENT_F_IO_V4L
@@ -37,7 +43,7 @@
 #define MSM_CONFIGURATION_NAME	"msm_config"
 
 #define MSM_CAMERA_SUBDEV_BASE         (MEDIA_ENT_F_OLD_BASE + 0xF00)
-#ifdef CONFIG_ARCH_MSM8998
+#ifdef MSM_CAMERA_LEGACY_UAPI
 #define MSM_CAMERA_SUBDEV_CSIPHY       0
 #define MSM_CAMERA_SUBDEV_CSID         1
 #define MSM_CAMERA_SUBDEV_ISPIF        2

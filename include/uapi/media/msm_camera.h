@@ -2,6 +2,12 @@
 #ifndef __UAPI_MSM_CAMERA_H
 #define __UAPI_MSM_CAMERA_H
 
+#if defined(__KERNEL__) && defined(CONFIG_ARCH_MSM8998)
+#ifndef MSM_CAMERA_LEGACY_UAPI
+#define MSM_CAMERA_LEGACY_UAPI
+#endif
+#endif
+
 #define CAM_API_V1
 
 #include <linux/videodev2.h>
@@ -1978,7 +1984,7 @@ struct img_plane_info {
 
 #define QCAMERA_NAME "qcamera"
 #define QCAMERA_SERVER_NAME "qcamera_server"
-#ifdef CONFIG_ARCH_MSM8998
+#ifdef MSM_CAMERA_LEGACY_UAPI
 #define QCAMERA_VNODE_GROUP_ID 2
 #else
 #define QCAMERA_VNODE_GROUP_ID MEDIA_ENT_F_IO_V4L
