@@ -152,7 +152,7 @@ config POWER_RESET_QCOM
 config QCOM_DLOAD_MODE
 	bool "Qualcomm Technologies, Inc. download mode"
 	depends on POWER_RESET_QCOM
-	default n
+	default y if !ARCH_MSM8998
 	help
 	  This makes the SoC enter download mode when it resets
 	  due to a kernel panic. Note that this doesn't by itself
