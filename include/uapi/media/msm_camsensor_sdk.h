@@ -2,6 +2,12 @@
 #ifndef __UAPI_LINUX_MSM_CAMSENSOR_SDK_H
 #define __UAPI_LINUX_MSM_CAMSENSOR_SDK_H
 
+#if defined(__KERNEL__) && defined(CONFIG_ARCH_MSM8998)
+#ifndef MSM_CAMERA_LEGACY_UAPI
+#define MSM_CAMERA_LEGACY_UAPI
+#endif
+#endif
+
 #include <linux/videodev2.h>
 
 #define KVERSION 0x1
@@ -50,6 +56,10 @@
 #define MSM_EEPROM_MAX_MEM_MAP_CNT      8
 
 #define MSM_SENSOR_BYPASS_VIDEO_NODE    1
+
+#ifndef MSM_CAMERA_LEGACY_UAPI
+#define SENSOR_PROBE_WRITE
+#endif
 
 #define SECURE_CAMERA
 
@@ -302,10 +312,21 @@ struct msm_sensor_init_params {
 	unsigned int            sensor_mount_angle;
 };
 
+struct msm_camera_i2c_reg_setting {
+	struct msm_camera_i2c_reg_array *reg_setting;
+	unsigned short size;
+	enum msm_camera_i2c_reg_addr_type addr_type;
+	enum msm_camera_i2c_data_type data_type;
+	unsigned short delay;
+};
+
 struct msm_sensor_id_info_t {
 	unsigned short sensor_id_reg_addr;
 	unsigned short sensor_id;
 	unsigned short sensor_id_mask;
+#ifdef SENSOR_PROBE_WRITE
+	struct msm_camera_i2c_reg_setting setting;
+#endif
 };
 
 struct msm_camera_sensor_slave_info {
@@ -330,14 +351,6 @@ struct msm_camera_i2c_reg_array {
 	unsigned short reg_addr;
 	unsigned short reg_data;
 	unsigned int delay;
-};
-
-struct msm_camera_i2c_reg_setting {
-	struct msm_camera_i2c_reg_array *reg_setting;
-	unsigned short size;
-	enum msm_camera_i2c_reg_addr_type addr_type;
-	enum msm_camera_i2c_data_type data_type;
-	unsigned short delay;
 };
 
 struct msm_camera_csid_vc_cfg {
